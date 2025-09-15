@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Capturador de Fotos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 30px;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .photo-section {
+            margin-bottom: 30px;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-input-button {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            padding: 15px 25px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        .file-input-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+        }
+
+        .file-input-button:active {
+            transform: translateY(0);
+        }
+
+        .camera-icon {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+
+        .preview-container {
+            margin: 20px 0;
+            min-height: 200px;
+            border: 2px dashed #ddd;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f9f9f9;
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+
+        .preview-container.has-image {
+            border: 2px solid #4CAF50;
+            background: white;
+        }
+
+        .preview-image {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .preview-text {
+            color: #999;
+            font-size: 14px;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        input[type="text"], input[type="url"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        input[type="text"]:focus, input[type="url"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .submit-button {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            width: 100%;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .submit-button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .status-message {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: 500;
+            display: none;
+        }
+
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .status-loading {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #0c5460;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .image-info {
+            margin-top: 15px;
+            font-size: 12px;
+            color: #666;
+            text-align: left;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+
+            h1 {
+                font-size: 20px;
+                margin-bottom: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📸 Capturador de Fotos</h1>
+        
+        <div class="photo-section">
+            <div class="file-input-wrapper">
+                <input type="file" id="photoInput" class="file-input" accept="image/*" capture="camera">
+                <button type="button" class="file-input-button" onclick="document.getElementById('photoInput').click()">
+                    <svg class="camera-icon" viewBox="0 0 24 24">
+                        <path d="M12 15.2c1.8 0 3.2-1.4 3.2-3.2s-1.4-3.2-3.2-3.2-3.2 1.4-3.2 3.2 1.4 3.2 3.2 3.2zm0-5.4c1.2 0 2.2 1 2.2 2.2s-1 2.2-2.2 2.2-2.2-1-2.2-2.2 1-2.2 2.2-2.2z"/>
+                        <path d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm11 15H4V6h4.05l1.83-2h4.24l1.83 2H20v11z"/>
+                    </svg>
+                    Tomar Foto
+                </button>
+            </div>
+            
+            <div class="preview-container" id="previewContainer">
+                <div class="preview-text">La vista previa aparecerá aquí</div>
+            </div>
+            
+            <div class="image-info" id="imageInfo" style="display: none;"></div>
+        </div>
+
+        <div class="form-section">
+            <div class="input-group">
+                <label for="description">Descripción (opcional):</label>
+                <input type="text" id="description" placeholder="Describe la imagen...">
+            </div>
+            
+            <div class="input-group">
+                <label for="webhookUrl">URL del Webhook de Make:</label>
+                <input type="url" id="webhookUrl" placeholder="https://hook.make.com/..." required>
+            </div>
+        </div>
+
+        <button class="submit-button" id="submitButton" onclick="uploadPhoto()">
+            Enviar Foto
+        </button>
+
+        <div class="status-message" id="statusMessage"></div>
+    </div>
+
+    <script>
+        let selectedFile = null;
+
+        // Manejar la selección de archivo
+        document.getElementById('photoInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                selectedFile = file;
+                displayPreview(file);
+                showImageInfo(file);
+            }
+        });
+
+        function displayPreview(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const previewContainer = document.getElementById('previewContainer');
+                previewContainer.innerHTML = <img src="${e.target.result}" alt="Vista previa" class="preview-image">;
+                previewContainer.classList.add('has-image');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function showImageInfo(file) {
+            const imageInfo = document.getElementById('imageInfo');
+            const fileSize = (file.size / 1024 / 1024).toFixed(2);
+            imageInfo.innerHTML = `
+                <strong>Archivo:</strong> ${file.name}<br>
+                <strong>Tamaño:</strong> ${fileSize} MB<br>
+                <strong>Tipo:</strong> ${file.type}
+            `;
+            imageInfo.style.display = 'block';
+        }
+
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('statusMessage');
+            statusDiv.className = status-message status-${type};
+            statusDiv.innerHTML = message;
+            statusDiv.style.display = 'block';
+            
+            if (type === 'success' || type === 'error') {
+                setTimeout(() => {
+                    statusDiv.style.display = 'none';
+                }, 5000);
+            }
+        }
+
+        async function uploadPhoto() {
+            const webhookUrl = document.getElementById('webhookUrl').value.trim();
+            const description = document.getElementById('description').value.trim();
+            const submitButton = document.getElementById('submitButton');
+
+            // Validaciones
+            if (!selectedFile) {
+                showStatus('Por favor, selecciona una foto primero.', 'error');
+                return;
+            }
+
+            if (!webhookUrl) {
+                showStatus('Por favor, ingresa la URL del webhook.', 'error');
+                return;
+            }
+
+            // Validar URL
+            try {
+                new URL(webhookUrl);
+            } catch (error) {
+                showStatus('Por favor, ingresa una URL válida.', 'error');
+                return;
+            }
+
+            // Mostrar estado de carga
+            submitButton.disabled = true;
+            submitButton.textContent = 'Enviando...';
+            showStatus('<div class="loading-spinner"></div>Subiendo foto...', 'loading');
+
+            try {
+                // Convertir imagen a base64
+                const base64 = await fileToBase64(selectedFile);
+                
+                // Preparar datos para enviar
+                const payload = {
+                    image: base64,
+                    filename: selectedFile.name,
+                    filesize: selectedFile.size,
+                    filetype: selectedFile.type,
+                    description: description,
+                    timestamp: new Date().toISOString(),
+                    metadata: {
+                        uploadedFrom: 'mobile-app',
+                        userAgent: navigator.userAgent
+                    }
+                };
+
+                // Enviar a webhook
+                const response = await fetch(webhookUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.ok) {
+                    showStatus('✅ ¡Foto enviada exitosamente!', 'success');
+                    resetForm();
+                } else {
+                    throw new Error(Error del servidor: ${response.status} ${response.statusText});
+                }
+
+            } catch (error) {
+                console.error('Error:', error);
+                showStatus(❌ Error al enviar la foto: ${error.message}, 'error');
+            } finally {
+                submitButton.disabled = false;
+                submitButton.textContent = 'Enviar Foto';
+            }
+        }
+
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = error => reject(error);
+            });
+        }
+
+        function resetForm() {
+            selectedFile = null;
+            document.getElementById('photoInput').value = '';
+            document.getElementById('description').value = '';
+            document.getElementById('previewContainer').innerHTML = '<div class="preview-text">La vista previa aparecerá aquí</div>';
+            document.getElementById('previewContainer').classList.remove('has-image');
+            document.getElementById('imageInfo').style.display = 'none';
+        }
+
+        // Prevenir el envío del formulario con Enter accidentalmente
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') {
+                e.preventDefault();
+            }
+        });
+    </script>
+</body>
+</html>
